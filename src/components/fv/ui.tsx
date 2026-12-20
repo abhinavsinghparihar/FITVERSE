@@ -138,7 +138,7 @@ export function GarmentSilhouette({ category, color, stroke, className }: { cate
 
 export function GarmentArt({ category, color, className }: { category: CategoryId | "shoe"; color: string; className?: string }) {
   return (
-    <div className={cn("flex items-center justify-center rounded-[20px] bg-[linear-gradient(160deg,#f6f4ef,#e6e2da)]", className)}>
+    <div className={cn("garment-stage flex items-center justify-center rounded-[20px]", className)}>
       <GarmentSilhouette category={category} color={color} className="h-[78%] w-[78%] drop-shadow-[0_10px_14px_rgba(10,10,10,0.12)]" />
     </div>
   );

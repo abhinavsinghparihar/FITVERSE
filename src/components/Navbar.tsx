@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useFamily } from "@/components/fv/FamilyProvider";
+import { ThemeToggle } from "@/components/fv/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -100,6 +101,7 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             {hydrated && activeProfile ? (
               <Link
                 href="/dashboard"

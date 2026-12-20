@@ -36,9 +36,66 @@
   --ink: #0c0c0e;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0e0e12;
+  --secondary: #1b1b22;
+  --foreground: #f3f1ec;
+  --muted: #a29e96;
+  --border: rgba(255, 255, 255, 0.14);
+  --accent: #7d70ff;
+  --accent-strong: #aaa1ff;
+  --accent-soft: #24214f;
+  --card: #17171d;
+  --ink: #2a2a33;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 * {
   border-color: var(--border);
 }
+
+/* Surfaces that were written with fixed light colours follow the theme. */
+.garment-stage {
+  background: linear-gradient(160deg, #f6f4ef, #e6e2da);
+}
+[data-theme="dark"] .garment-stage {
+  background: linear-gradient(160deg, #2a2a33, #1b1b22);
+}
+[data-theme="dark"] [class*="bg-white"]:not([class*="hover:bg-white"]) {
+  background-color: color-mix(in srgb, var(--card) 92%, transparent);
+}
+[data-theme="dark"] [class*="hover:bg-white"]:hover {
+  background-color: var(--secondary);
+}
+[data-theme="dark"] [class*="border-black"] {
+  border-color: var(--border);
+}
+[data-theme="dark"] [class*="bg-black/"] {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+[data-theme="dark"] .grain-overlay {
+  opacity: 0.25;
+}
+[data-theme="dark"] .soft-grid,
+[data-theme="dark"] .dot-grid {
+  filter: invert(1) hue-rotate(180deg);
+  opacity: 0.35;
+}
+[data-theme="dark"] [class*="from-white"],
+[data-theme="dark"] [class*="to-white"] {
+  --tw-gradient-from: var(--card);
+  --tw-gradient-to: var(--card);
+}
+[data-theme="dark"] .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14); }
+[data-theme="dark"] .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14); }
+[data-theme="dark"] .bg-rose-50 { background-color: rgba(244, 63, 94, 0.14); }
+[data-theme="dark"] .text-amber-800, [data-theme="dark"] .text-amber-900 { color: #fcd34d; }
+[data-theme="dark"] .text-emerald-800 { color: #6ee7b7; }
+[data-theme="dark"] .text-rose-800, [data-theme="dark"] .text-rose-700 { color: #fda4af; }
 
 html {
   scroll-behavior: smooth;
@@ -410,4 +467,20 @@ button {
   .grain-overlay {
     display: none;
   }
+}
+
+/* Dark theme: component classes that use fixed white or black via @apply */
+[data-theme="dark"] .input-base,
+[data-theme="dark"] .select-base,
+[data-theme="dark"] .chip {
+  background-color: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+[data-theme="dark"] .btn-secondary:hover,
+[data-theme="dark"] .btn-ghost:hover {
+  background-color: var(--secondary);
+}
+[data-theme="dark"] .btn-primary:hover {
+  color: #ffffff;
 }

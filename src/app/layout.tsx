@@ -8,6 +8,7 @@ import { FitverseProvider } from "@/components/providers/FitverseProvider";
 import { FamilyProvider } from "@/components/fv/FamilyProvider";
 import { DemoStrip } from "@/components/fv/DemoStrip";
 import { SnowFall } from "@/components/fv/SnowFall";
+import { THEME_INIT_SCRIPT } from "@/components/fv/ThemeToggle";
 import { PERF_DETECT_SCRIPT } from "@/lib/perf";
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PERF_DETECT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link
           href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap"

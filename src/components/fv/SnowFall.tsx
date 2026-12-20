@@ -127,20 +127,27 @@ export function SnowFall() {
         if (cs.visibility === "hidden" || Number(cs.opacity) < 0.5) return;
         const heading = el.tagName === "H1" || el.tagName === "H2";
         if (heading) {
-          const range = document.createRange();
-          range.selectNodeContents(el);
           const lines: Array<{ left: number; right: number; top: number; bottom: number }> = [];
-          for (const r of Array.from(range.getClientRects())) {
-            if (r.width < 20 || r.height < 10) continue;
-            const hit = lines.find((l) => Math.abs(l.top - r.top) < 3);
-            if (hit) {
-              hit.left = Math.min(hit.left, r.left);
-              hit.right = Math.max(hit.right, r.right);
-            } else lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode();
+          while (node) {
+            if ((node.textContent ?? "").trim().length > 0) {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              for (const r of Array.from(range.getClientRects())) {
+                if (r.width < 14 || r.height < 10) continue;
+                const hit = lines.find((l) => Math.abs(l.top - r.top) < 6 && r.left <= l.right + 40 && r.right >= l.left - 40);
+                if (hit) {
+                  hit.left = Math.min(hit.left, r.left);
+                  hit.right = Math.max(hit.right, r.right);
+                } else lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+              }
+            }
+            node = walker.nextNode();
           }
           lines.slice(0, 6).forEach((l, idx) => {
             if (l.bottom < -30 || l.top > vh + 30) return;
-            out.push({ el, idx, left: l.left, right: l.right, top: l.top + 4, height: l.bottom - l.top, cap: 15 });
+            out.push({ el, idx, left: l.left + 4, right: l.right - 4, top: l.top + 10, height: l.bottom - l.top, cap: 9 });
           });
         } else {
           out.push({ el, idx: 0, left: rect.left + 6, right: rect.right - 6, top: rect.top, height: rect.height, cap: 7 });
@@ -254,24 +261,43 @@ export function SnowFall() {
       }
       ctx.globalAlpha = 1;
 
-      ctx.shadowColor = "rgba(70,90,130,0.28)";
-      ctx.shadowBlur = 4;
+      ctx.shadowColor = "rgba(70,90,130,0.25)";
+      ctx.shadowBlur = 3;
+      ctx.fillStyle = "#ffffff";
       for (const seg of segs) {
         const arr = pileFor(seg);
-        let max = 0;
-        for (let i = 0; i < arr.length; i += 1) if (arr[i] > max) max = arr[i];
-        if (max < 0.5) continue;
-        ctx.beginPath();
-        ctx.moveTo(seg.left, seg.top + 1.5);
-        for (let i = 0; i < arr.length; i += 1) {
-          const x = seg.left + i * BIN + BIN / 2;
-          ctx.lineTo(x, seg.top - arr[i]);
+        let i = 0;
+        while (i < arr.length) {
+          if (arr[i] < 0.6) {
+            i += 1;
+            continue;
+          }
+          let j = i;
+          while (j < arr.length && arr[j] >= 0.6) j += 1;
+          if (j - i >= 2) {
+            const x0 = seg.left + i * BIN;
+            const x1 = seg.left + j * BIN;
+            ctx.beginPath();
+            ctx.moveTo(x0, seg.top + 1);
+            for (let k = i; k < j; k += 1) {
+              const edge = Math.min(1, (k - i + 1) / 2, (j - k) / 2);
+              ctx.lineTo(seg.left + k * BIN + BIN / 2, seg.top - arr[k] * (0.55 + 0.45 * edge));
+            }
+            ctx.lineTo(x1, seg.top + 1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            for (let k = i; k < j; k += 1) {
+              const edge = Math.min(1, (k - i + 1) / 2, (j - k) / 2);
+              const x = seg.left + k * BIN + BIN / 2;
+              const y = seg.top - arr[k] * (0.55 + 0.45 * edge);
+              if (k === i) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          i = j;
         }
-        ctx.lineTo(seg.left + arr.length * BIN, seg.top + 1.5);
-        ctx.closePath();
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.stroke();
       }
       ctx.shadowBlur = 0;
     };
