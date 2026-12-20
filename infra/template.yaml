@@ -1,0 +1,406 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  FITVERSE backend stack — Cognito authentication, API Gateway, Lambda size engine,
+  DynamoDB profiles/products/feedback, private S3 product images and EventBridge
+  scheduled catalog integrity maintenance.
+
+  Status: prepared for deployment. Not deployed by the local demo, and not tested
+  against a live AWS account in this repository's build environment.
+
+Parameters:
+  FrontendUrl:
+    Type: String
+    Default: http://localhost:3000
+    Description: Origin of the FITVERSE site (Amplify URL in production). Used for Cognito redirects and CORS.
+  CognitoDomainPrefix:
+    Type: String
+    Description: Globally unique prefix for the Cognito Hosted UI domain, for example fitverse-yourname-123.
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Architectures:
+      - arm64
+    Timeout: 10
+    MemorySize: 512
+    Environment:
+      Variables:
+        PROFILES_TABLE: !Ref ProfilesTable
+        PRODUCTS_TABLE: !Ref ProductsTable
+        FEEDBACK_TABLE: !Ref FeedbackTable
+        FAMILY_TABLE: !Ref FamilyTable
+        ALLOWED_ORIGIN: !Ref FrontendUrl
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # Authentication — Amazon Cognito
+  # ---------------------------------------------------------------------------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: fitverse-users
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: fitverse-web
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+      SupportedIdentityProviders:
+        - COGNITO
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows:
+        - code
+      AllowedOAuthScopes:
+        - openid
+        - email
+        - profile
+      CallbackURLs:
+        - !Sub "${FrontendUrl}/auth/callback"
+        - http://localhost:3000/auth/callback
+      LogoutURLs:
+        - !Sub "${FrontendUrl}/"
+        - http://localhost:3000/
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref CognitoDomainPrefix
+      UserPoolId: !Ref UserPool
+
+  # ---------------------------------------------------------------------------
+  # Data — Amazon DynamoDB (per-user partition keys, encryption at rest, PITR)
+  # ---------------------------------------------------------------------------
+  ProfilesTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: fitverse-profiles
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  FamilyTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  ProductsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: fitverse-products
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: productId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: productId
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  FeedbackTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: fitverse-feedback
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: feedbackId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: feedbackId
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  # ---------------------------------------------------------------------------
+  # Product images — Amazon S3 (private bucket, versioned and encrypted)
+  # ---------------------------------------------------------------------------
+  ProductImagesBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "fitverse-product-images-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+
+  # ---------------------------------------------------------------------------
+  # API — Amazon API Gateway REST API with a Cognito user-pool authorizer
+  # ---------------------------------------------------------------------------
+  FitverseApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: fitverse-api
+      StageName: prod
+      Cors:
+        AllowOrigin: !Sub "'${FrontendUrl}'"
+        AllowHeaders: "'Authorization,Content-Type'"
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        MaxAge: "'600'"
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          ThrottlingRateLimit: 20
+          ThrottlingBurstLimit: 40
+      Auth:
+        DefaultAuthorizer: FitverseCognitoAuth
+        Authorizers:
+          FitverseCognitoAuth:
+            UserPoolArn: !GetAtt UserPool.Arn
+
+  # ---------------------------------------------------------------------------
+  # Compute — AWS Lambda: fit engine + per-user profile/feedback API
+  # ---------------------------------------------------------------------------
+  FitEngineFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fitverse-fit-engine
+      Description: FITVERSE deterministic size engine, translator, finder and per-user profile/feedback API.
+      CodeUri: ../dist/lambda
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ProfilesTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ProductsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FeedbackTable
+        - S3ReadPolicy:
+            BucketName: !Ref ProductImagesBucket
+      Events:
+        Recommend:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /recommend
+            Method: post
+        Translate:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /translate
+            Method: post
+        Discover:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /discover
+            Method: post
+        GetProfile:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /profile
+            Method: get
+        PutProfile:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /profile
+            Method: put
+        DeleteProfile:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /profile
+            Method: delete
+        GetFeedback:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /feedback
+            Method: get
+        CreateFeedback:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /feedback
+            Method: post
+        DeleteFeedback:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /feedback/{feedbackId}
+            Method: delete
+
+  # ---------------------------------------------------------------------------
+  # Compute — AWS Lambda v2: Men/Women/Kids/Unisex engine, family passports, footwear
+  # ---------------------------------------------------------------------------
+  UniversalFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fitverse-universal
+      Description: FITVERSE v2 API. Family Fit Passport sync, universal size engine, footwear, translator and finder.
+      CodeUri: ../dist/lambda-v2
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FamilyTable
+      Events:
+        GetState:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /v2/state
+            Method: get
+        PutState:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /v2/state
+            Method: put
+        ExportData:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /v2/export
+            Method: get
+        DeleteAccount:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /v2/account
+            Method: delete
+        RecommendV2:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /v2/recommend
+            Method: post
+        FootwearV2:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /v2/footwear
+            Method: post
+        TranslateV2:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /v2/translate
+            Method: post
+        DiscoverV2:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitverseApi
+            Path: /v2/discover
+            Method: post
+
+  # ---------------------------------------------------------------------------
+  # Scheduled trust maintenance — Amazon EventBridge rule via SAM Schedule
+  # ---------------------------------------------------------------------------
+  MaintenanceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fitverse-catalog-maintenance
+      Description: Daily catalog integrity check. Demotes any unverified chart that claims "verified".
+      CodeUri: ../aws/lambda/maintenance
+      Handler: index.handler
+      Timeout: 60
+      MemorySize: 256
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ProductsTable
+      Events:
+        DailyCatalogCheck:
+          Type: Schedule
+          Properties:
+            Name: fitverse-daily-catalog-integrity
+            Description: EventBridge schedule for daily FITVERSE catalog integrity maintenance
+            Schedule: rate(1 day)
+
+Outputs:
+  FamilyTableName:
+    Description: DynamoDB table for v2 family Fit Passports (PK userId, SK META or MEMBER#id).
+    Value: !Ref FamilyTable
+  CognitoHostedUiDomain:
+    Description: Value for NEXT_PUBLIC_COGNITO_DOMAIN.
+    Value: !Sub "${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com"
+  ApiUrl:
+    Description: Invoke URL for the prod stage. All routes require a Cognito ID token.
+    Value: !Sub "https://${FitverseApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  UserPoolId:
+    Description: Cognito user pool ID.
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Description: Cognito app client ID (public client, no secret).
+    Value: !Ref UserPoolClient
+  ProductsTableName:
+    Description: DynamoDB table for the product catalogue.
+    Value: !Ref ProductsTable
+  ProfilesTableName:
+    Description: DynamoDB table for per-user Fit Passports.
+    Value: !Ref ProfilesTable
+  FeedbackTableName:
+    Description: DynamoDB table for per-user Fit Memory entries.
+    Value: !Ref FeedbackTable
+  ProductImagesBucketName:
+    Description: Private S3 bucket for product images.
+    Value: !Ref ProductImagesBucket

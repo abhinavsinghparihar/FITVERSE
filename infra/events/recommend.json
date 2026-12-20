@@ -1,0 +1,17 @@
+{
+  "resource": "/recommend",
+  "path": "/recommend",
+  "httpMethod": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "requestContext": {
+    "authorizer": {
+      "claims": {
+        "sub": "demo-user"
+      }
+    }
+  },
+  "body": "{\"productId\":\"hm-everyday-tee\"}",
+  "isBase64Encoded": false
+}

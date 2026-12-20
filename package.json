@@ -1,0 +1,43 @@
+{
+  "name": "fitverse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FITVERSE: universal clothing and footwear sizing intelligence platform",
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0 -p 3000",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 3000",
+    "typecheck": "tsc --noEmit",
+    "verify:engine": "tsx scripts/verify-engine.ts",
+    "verify:universal": "tsx scripts/verify-universal.ts",
+    "test": "npm run verify:engine && npm run verify:universal",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "build:lambda": "node scripts/build-lambda.mjs"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "framer-motion": "^15.0.3",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.31",
+    "lucide-react": "^0.545.0",
+    "next": "15.5.31",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3",
+    "split-type": "^0.3.4",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1193.0",
+    "@aws-sdk/lib-dynamodb": "^3.1193.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.3",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

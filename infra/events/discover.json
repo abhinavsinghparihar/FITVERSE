@@ -1,0 +1,17 @@
+{
+  "resource": "/discover",
+  "path": "/discover",
+  "httpMethod": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "requestContext": {
+    "authorizer": {
+      "claims": {
+        "sub": "demo-user"
+      }
+    }
+  },
+  "body": "{\"query\":\"Find black oversized T-shirts with a relaxed shoulder fit and regular length\"}",
+  "isBase64Encoded": false
+}
