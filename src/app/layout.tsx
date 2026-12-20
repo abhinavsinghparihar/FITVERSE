@@ -7,6 +7,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import { FitverseProvider } from "@/components/providers/FitverseProvider";
 import { FamilyProvider } from "@/components/fv/FamilyProvider";
 import { DemoStrip } from "@/components/fv/DemoStrip";
+import { SnowFall } from "@/components/fv/SnowFall";
 import { PERF_DETECT_SCRIPT } from "@/lib/perf";
 
 export const metadata: Metadata = {
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main">{children}</main>
           <Footer />
           <DemoStrip />
+          <SnowFall />
           </FamilyProvider>
         </FitverseProvider>
       </body>

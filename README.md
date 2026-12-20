@@ -20,7 +20,7 @@ Checks and production build:
 ```powershell
 npm run typecheck
 npm run verify:engine        # original engine tests
-npm run verify:universal     # universal engine, footwear, growth, store, adapters, Lambda core
+npm run verify:universal     # 33 tests: engine, footwear, growth, store, adapters, Lambda core, brand wall
 npm run build
 npm start
 ```
@@ -38,6 +38,7 @@ or all at once: `npm run check`.
 | `/dashboard` | My Fit Passport, family, recommended sizes, saved, comparisons, Fit Memory, settings |
 | `/family` | Add, edit, export or delete private profiles |
 | `/explore`, `/shop/[slug]` | Products ranked by compatibility; size, dimension table, feedback |
+| `/brand-sizes` (also on the homepage) | **Brand Size Wall**: your size in 20+ brands from one size; tap a brand to buy |
 | `/brands` | Brand directory with verification status counts |
 | `/footwear` | Foot length/width to India/UK, US and EU; shoe-specific results; converter |
 | `/growth` | Kids Growth Tracker |
@@ -54,6 +55,7 @@ or all at once: `npm run check`.
 - Separate footwear engine using foot length (and optional width) against shoe inside measurements.
 - Fit Memory: per-dimension feedback (too tight, perfect, too loose, too short, too long), editable and deletable. It never changes body measurements.
 - Kids Growth Tracker: records only; updating a passport is always an explicit action.
+- 3D interface (tilting cards, drag-to-rotate 3D garment) and winter snow that settles on headings and buttons and is swept away by mouse or touch (toggle bottom-left).
 - Reverse Fit Finder, Size Translator, brand database, privacy controls (export, delete profile, delete all data).
 - AWS-ready API adapter (local, mock-aws, aws), Cognito Hosted UI sign-in, Lambda v2 + DynamoDB, SAM template. See `docs/AWS_DEPLOYMENT_V2.md`.
 

@@ -11,7 +11,7 @@ import { convertShoeSize, genericShoeSize, recommendShoe, sizeSetFromFoot } from
 import { applyRecordToMember, passportDrift, summarizeGrowth, validateGrowthRecord } from "../src/lib/universal/growth";
 import { applyFilters, findProducts, parseFitQuery } from "../src/lib/universal/finder";
 import { fieldsFor, requiredKeys, validateMeasurements, sanitizeMember } from "../src/lib/universal/measurements";
-import { translateSize } from "../src/lib/universal/translator";
+import { brandsFor, translateSize, translatorSizes } from "../src/lib/universal/translator";
 import * as store from "../src/lib/universal/store";
 import { fromCm, toCm, toKg, fromKg, footToMm, parseNumberInput } from "../src/lib/universal/units";
 import { ApiGatewayAdapter, LocalStorageAdapter, MockCloudAdapter, resolveBackendConfig } from "../src/lib/universal/adapter";
@@ -619,6 +619,24 @@ test("Lambda core enforces authentication and per-user isolation", async () => {
   assert.equal((await route(ev("GET", "/v2/state", "carol"), repo)).statusCode, 200);
   assert.equal((await route(ev("GET", "/v2/unknown", "alice"), repo)).statusCode, 404);
   assert.equal((await route(ev("OPTIONS", "/v2/state", null), repo)).statusCode, 204);
+});
+
+test("Brand Size Wall: every brand translates a size for every collection", () => {
+  assert.ok(UBRANDS.length >= 24, `expected 24+ brands, got ${UBRANDS.length}`);
+  for (const segment of ["men", "women", "kids", "unisex"] as const) {
+    const category = segment === "women" ? "tops" : "tshirts";
+    const brands = brandsFor(segment, category);
+    assert.ok(brands.length >= (segment === "kids" ? 7 : 8), `${segment} wall too small: ${brands.length}`);
+    const sizes = translatorSizes(brands[0], segment, category);
+    const from = sizes[Math.floor(sizes.length / 2)];
+    for (const to of brands) {
+      const t = translateSize({ segment, category, fromBrandId: brands[0], fromSize: from, toBrandId: to });
+      assert.ok(t.ok, `${segment} ${brands[0]}->${to}`);
+      if (t.ok) assert.ok(t.best.size && t.best.score >= 0 && t.best.score <= 100);
+    }
+  }
+  const sizesForBrand = new Set(PRODUCTS.filter((p) => p.brandId === "gap").map((p) => p.segment));
+  assert.ok(sizesForBrand.size >= 3);
 });
 
 async function main() {

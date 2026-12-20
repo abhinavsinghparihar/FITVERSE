@@ -7,11 +7,3 @@ dist
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
-
-# Local workspace metadata
-.git-workspace-backup
-.env
-.env.local
-.env.*.local
-node_modules/
-.next/

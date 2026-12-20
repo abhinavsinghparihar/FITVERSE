@@ -9,6 +9,7 @@ import { useFamily } from "@/components/fv/FamilyProvider";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
+  { label: "Brand sizes", href: "/brand-sizes" },
   { label: "Explore", href: "/explore" },
   { label: "Brands", href: "/brands" },
   { label: "Footwear", href: "/footwear" },
@@ -20,6 +21,7 @@ const NAV_LINKS = [
 
 const MOBILE_LINKS = [
   { label: "Find my size", href: "/passport" },
+  { label: "Brand size wall", href: "/brand-sizes" },
   { label: "Explore brands", href: "/brands" },
   { label: "Explore products", href: "/explore" },
   { label: "Footwear", href: "/footwear" },

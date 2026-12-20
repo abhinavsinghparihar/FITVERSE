@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/landing/Hero";
 import { CategoryCards } from "@/components/landing/CategoryCards";
+import { BrandSizeWall } from "@/components/fv/BrandSizeWall";
 import { BrandMarquee } from "@/components/landing/BrandMarquee";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { BrandComparePreview } from "@/components/landing/BrandComparePreview";
@@ -19,6 +20,7 @@ export default function HomePage() {
     <>
       <Hero />
       <CategoryCards />
+      <BrandSizeWall />
       <BrandMarquee />
       <HowItWorks />
       <BrandComparePreview />

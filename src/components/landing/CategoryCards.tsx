@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { GarmentArt } from "@/components/fv/ui";
+import { Tilt3D } from "@/components/ui/Tilt3D";
 import { PRODUCTS } from "@/data/universal/catalog";
 import { SEGMENTS, SEGMENT_CATEGORIES, SEGMENT_LABELS, type CategoryId, type Segment } from "@/lib/universal/types";
 
@@ -24,7 +25,8 @@ export function CategoryCards() {
             const count = PRODUCTS.filter((p) => p.segment === segment).length;
             const c = CARD[segment];
             return (
-              <li key={segment}>
+              <li key={segment} className="[perspective:1200px]">
+                <Tilt3D max={10} className="h-full">
                 <Link href={`/passport?for=${segment}`} className="card group flex h-full flex-col p-3 transition-transform duration-300 hover:-translate-y-1" aria-label={`Find my size: ${SEGMENT_LABELS[segment]}`}>
                   <GarmentArt category={c.art} color={c.color} className="aspect-[4/3] w-full" />
                   <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
@@ -36,6 +38,7 @@ export function CategoryCards() {
                     <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{SEGMENT_CATEGORIES[segment].length} categories · {count} sample items</p>
                   </div>
                 </Link>
+                </Tilt3D>
               </li>
             );
           })}

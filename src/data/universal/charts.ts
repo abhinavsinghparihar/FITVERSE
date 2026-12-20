@@ -28,6 +28,9 @@ interface BaseChart {
   inseam?: number[];
 }
 
+/** Brand offsets are amplified so cross-brand size differences are realistic (vanity sizing, slim vs. roomy cuts). */
+const AMP = 1.8;
+
 const ALPHA = ["XS", "S", "M", "L", "XL", "XXL"];
 const NUMERIC_MEN = ["28", "30", "32", "34", "36", "38"];
 const NUMERIC_WOMEN = ["26", "28", "30", "32", "34", "36"];
@@ -208,9 +211,9 @@ export function buildChart(brandId: string, segment: Segment, category: Category
 
     if (def.group === "top" || def.group === "baby" || def.group === "dress") {
       const c = pick(base.chest);
-      if (c !== undefined) spec.chest = round1(c + offsets.upper * kidsFactor + (fitOffsets.chest ?? 0));
+      if (c !== undefined) spec.chest = round1(c + (offsets.upper * AMP) * kidsFactor + (fitOffsets.chest ?? 0));
       const s = pick(base.shoulder);
-      if (s !== undefined && def.group !== "dress") spec.shoulder = round1(s + offsets.shoulder * kidsFactor + (fitOffsets.shoulder ?? 0));
+      if (s !== undefined && def.group !== "dress") spec.shoulder = round1(s + (offsets.shoulder * AMP) * kidsFactor + (fitOffsets.shoulder ?? 0));
       const sl = pick(base.sleeve);
       if (sl !== undefined && def.group === "top") spec.sleeve = round1(sl + (fitOffsets.sleeve ?? 0));
       let len = pick(base.length);
@@ -224,11 +227,11 @@ export function buildChart(brandId: string, segment: Segment, category: Category
       if (category === "hoodies" || category === "sweatshirts") if (spec.chest !== undefined) spec.chest = round1(spec.chest + 2);
       if (def.group === "dress" || def.group === "baby") {
         const w = pick(base.waist);
-        if (w !== undefined) spec.waist = round1(w + offsets.lower * kidsFactor + (fitOffsets.waist ?? 0));
+        if (w !== undefined) spec.waist = round1(w + (offsets.lower * AMP) * kidsFactor + (fitOffsets.waist ?? 0));
       }
       if (def.group === "dress") {
         const h = pick(base.hip);
-        if (h !== undefined) spec.hip = round1(h + offsets.lower * kidsFactor + (fitOffsets.hip ?? 0));
+        if (h !== undefined) spec.hip = round1(h + (offsets.lower * AMP) * kidsFactor + (fitOffsets.hip ?? 0));
       }
     } else {
       // bottoms
@@ -237,11 +240,11 @@ export function buildChart(brandId: string, segment: Segment, category: Category
       let ins = pick(base.inseam);
       if (w !== undefined) {
         if (def.stretch) w -= 14;
-        spec.waist = round1(w + offsets.lower * kidsFactor + (fitOffsets.waist ?? 0));
+        spec.waist = round1(w + (offsets.lower * AMP) * kidsFactor + (fitOffsets.waist ?? 0));
       }
       if (h !== undefined) {
         if (def.stretch) h -= 14;
-        spec.hip = round1(h + offsets.lower * kidsFactor + (fitOffsets.hip ?? 0));
+        spec.hip = round1(h + (offsets.lower * AMP) * kidsFactor + (fitOffsets.hip ?? 0));
       }
       if (ins !== undefined) {
         if (category === "shorts") ins = 20 + i * 0.8;

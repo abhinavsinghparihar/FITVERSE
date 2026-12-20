@@ -124,16 +124,22 @@ function isDark(hex: string): boolean {
   return 0.299 * r + 0.587 * g + 0.114 * b < 110;
 }
 
-export function GarmentArt({ category, color, className }: { category: CategoryId | "shoe"; color: string; className?: string }) {
+export function GarmentSilhouette({ category, color, stroke, className }: { category: CategoryId | "shoe"; color: string; stroke?: string; className?: string }) {
   const key = shapeFor(category);
-  const stroke = isDark(color) ? "rgba(255,255,255,0.35)" : "rgba(10,10,10,0.3)";
+  const line = stroke ?? (isDark(color) ? "rgba(255,255,255,0.35)" : "rgba(10,10,10,0.3)");
+  return (
+    <svg viewBox="0 0 100 100" className={className} role="img" aria-label={`${category} illustration`}>
+      <path d={SHAPES[key]} fill={color} stroke={line} strokeWidth="1.2" strokeLinejoin="round" />
+      {key === "long" ? <path d="M50 20 V88" stroke={line} strokeWidth="0.8" fill="none" /> : null}
+      {key === "shoe" ? <path d="M8 66 H93" stroke={line} strokeWidth="1.2" /> : null}
+    </svg>
+  );
+}
+
+export function GarmentArt({ category, color, className }: { category: CategoryId | "shoe"; color: string; className?: string }) {
   return (
     <div className={cn("flex items-center justify-center rounded-[20px] bg-[linear-gradient(160deg,#f6f4ef,#e6e2da)]", className)}>
-      <svg viewBox="0 0 100 100" className="h-[78%] w-[78%] drop-shadow-[0_10px_14px_rgba(10,10,10,0.12)]" role="img" aria-label={`${category} illustration`}>
-        <path d={SHAPES[key]} fill={color} stroke={stroke} strokeWidth="1.2" strokeLinejoin="round" />
-        {key === "long" ? <path d="M50 20 V88" stroke={stroke} strokeWidth="0.8" fill="none" /> : null}
-        {key === "shoe" ? <path d="M8 66 H93" stroke={stroke} strokeWidth="1.2" /> : null}
-      </svg>
+      <GarmentSilhouette category={category} color={color} className="h-[78%] w-[78%] drop-shadow-[0_10px_14px_rgba(10,10,10,0.12)]" />
     </div>
   );
 }

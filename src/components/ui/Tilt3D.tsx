@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { hasFinePointer, isLitePerf } from "@/lib/perf";
+import { isLitePerf, prefersReducedMotion } from "@/lib/perf";
 import { cn } from "@/lib/utils";
 
 interface Tilt3DProps {
@@ -16,12 +16,12 @@ interface Tilt3DProps {
  * only on devices with a real mouse and only when the device is not in lite mode.
  * No WebGL, no canvas, no extra libraries.
  */
-export function Tilt3D({ children, className, max = 5 }: Tilt3DProps) {
+export function Tilt3D({ children, className, max = 8 }: Tilt3DProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || isLitePerf() || !hasFinePointer()) return;
+    if (!el || isLitePerf() || prefersReducedMotion()) return;
 
     let frame = 0;
     let rx = 0;

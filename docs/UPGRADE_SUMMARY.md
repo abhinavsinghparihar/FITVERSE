@@ -8,7 +8,10 @@
 - **Universal size engine** (`src/lib/universal/engine.ts`): 16 garment categories, ease tables per segment and fit, Gaussian per-dimension scoring, memory adjustments, plain-language explanations, refusal when data is insufficient. Garment length uses a labelled height-based guide, not an invented body measurement.
 - **Footwear engine** (`footwear.ts`): foot length/width vs. shoe inside dimensions, India/UK, US and EU conversion, kids growth room, converter.
 - **Kids Growth Tracker** (`growth.ts`): records, trends, re-measure reminder, "passport differs" notice, explicit apply.
-- **Catalog**: 14 brands, 158 clothing records (the original 50 men's products are kept and mapped in) and 27 shoes. All sample/pending, none verified.
+- **Catalog**: 25 brands, 216 clothing records (the original 50 men's products are kept and mapped in) and 27 shoes. All sample/pending, none verified.
+- **Brand Size Wall** (homepage, right after the collection cards, and `/brand-sizes`): enter the size you wear in one brand and see your size in every other brand (for example H&M M = Zara L, Nike S). Tap a brand to get "Buy size X" products. Brand differences are amplified sample offsets, not official charts.
+- **3D**: tilt-on-touch/hover cards (collection cards, products, brand wall), a drag-to-rotate volumetric 3D garment, and the original hero 3D. The 3D was previously switched off on ordinary laptops (the lite-performance rule matched 4 or fewer CPU cores); it now turns off only for Save-Data, 2G or reduced-motion.
+- **Winter snow** (`SnowFall.tsx`): flakes fall over the page and settle on headings and buttons; mouse or touch sweeps the drifts away with a puff of snow. On by default November to February, with an on/off toggle (bottom-left). Off automatically for reduced-motion users.
 - **Fit Memory v2**: per-dimension feedback including too short/too long; edit/delete; garment-family scoping; preference hint.
 - **Reverse Fit Finder v2**: sentence parser plus manual filters (brand, category, colour, price, fit, material, size) ranked by passport.
 - **Size Translator v2**: all segments and categories, label-caution notes, saved comparisons.
@@ -27,7 +30,7 @@ Preserved: all original components, `/classic/*` routes, `/products/[slug]`, the
 
 | Check | Result |
 | --- | --- |
-| `npm run verify:universal` (tsx) | 32 of 32 pass |
+| `npm run verify:universal` (tsx) | 33 of 33 pass |
 | Original `verify-engine.ts` | Runs, exit 0 (with a temporary stub for `zod`, which could not be installed; schema-parse paths not covered) |
 | TypeScript strict check of `src/lib/universal`, `src/data/universal`, `scripts/verify-universal.ts`, Lambda core and entry | No errors |
 | TypeScript check of new `.tsx`/route files | No errors **against hand-written type stubs** for React/Next/lucide (real packages could not be installed) |
@@ -37,6 +40,7 @@ Preserved: all original components, `/classic/*` routes, `/products/[slug]`, the
 ## NOT verified (please run on your machine)
 
 - `npm install`, `npm run typecheck` with real React/Next types, and **`npm run build`**. They could not run here (no network).
+- Snow and 3D behaviour (canvas physics, drag rotation, touch sweeping) have not been seen in a browser.
 - Rendering in a browser, responsive layout, animation, keyboard and screen-reader behaviour.
 - The Cognito sign-in flow, API Gateway, DynamoDB and the SAM deploy (`sam validate` was not run; YAML was only sanity-checked for indentation).
 - Original Zod schema paths in the legacy engine test.

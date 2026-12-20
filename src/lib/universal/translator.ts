@@ -3,6 +3,9 @@ import { compatibilityFromPercent, DIMENSION_LABELS, DIMENSION_WEIGHTS, type Com
 import { round1 } from "./units";
 import { brandBaseChart, supportsCategory } from "../../data/universal/charts";
 import { UBRAND_MAP } from "../../data/universal/brands";
+import { PRODUCTS } from "../../data/universal/catalog";
+
+const CLOTHING_BRANDS = new Set(PRODUCTS.map((p) => `${p.brandId}|${p.segment}`));
 
 /**
  * SIZE TRANSLATOR
@@ -62,7 +65,7 @@ export function translatorSizes(brandId: string, segment: Segment, category: Cat
 }
 
 export function brandsFor(segment: Segment, category: CategoryId): string[] {
-  return Object.keys(UBRAND_MAP).filter((id) => UBRAND_MAP[id].segments.includes(segment) && translatorSizes(id, segment, category).length > 0);
+  return Object.keys(UBRAND_MAP).filter((id) => UBRAND_MAP[id].segments.includes(segment) && CLOTHING_BRANDS.has(`${id}|${segment}`) && translatorSizes(id, segment, category).length > 0);
 }
 
 export function translatorCategories(segment: Segment): CategoryId[] {

@@ -4,6 +4,7 @@ import { UBRAND_MAP } from "@/data/universal/brands";
 import type { UnivResult } from "@/lib/universal/engine";
 import type { FootwearResult } from "@/lib/universal/footwear";
 import { categoryLabel, SHOE_TYPE_LABELS, type UProduct, type UShoe } from "@/lib/universal/types";
+import { Tilt3D } from "@/components/ui/Tilt3D";
 import { cn } from "@/lib/utils";
 import { CompatChip, GarmentArt, StatusBadge } from "./ui";
 import { overallCompatibility } from "@/lib/universal/engine";
@@ -18,7 +19,8 @@ interface BaseProps {
 export function ProductTile({ product, result, saved, onToggleSave, reasons, className }: BaseProps & { product: UProduct; result?: UnivResult | null }) {
   const brand = UBRAND_MAP[product.brandId]?.name ?? product.brandId;
   return (
-    <article className={cn("card group flex flex-col overflow-hidden p-3", className)}>
+    <Tilt3D max={6} className="h-full">
+    <article className={cn("card group flex h-full flex-col overflow-hidden p-3", className)}>
       <div className="relative">
         <Link href={`/shop/${product.slug}`} aria-label={`${brand} ${product.name}`}>
           <GarmentArt category={product.category} color={product.colorHex} className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.02]" />
@@ -59,13 +61,15 @@ export function ProductTile({ product, result, saved, onToggleSave, reasons, cla
         </div>
       </div>
     </article>
+    </Tilt3D>
   );
 }
 
 export function ShoeTile({ shoe, result, saved, onToggleSave, className }: BaseProps & { shoe: UShoe; result?: FootwearResult | null }) {
   const brand = UBRAND_MAP[shoe.brandId]?.name ?? shoe.brandId;
   return (
-    <article className={cn("card group flex flex-col overflow-hidden p-3", className)}>
+    <Tilt3D max={6} className="h-full">
+    <article className={cn("card group flex h-full flex-col overflow-hidden p-3", className)}>
       <div className="relative">
         <Link href={`/footwear?shoe=${shoe.slug}`} aria-label={`${brand} ${shoe.name}`}>
           <GarmentArt category="shoe" color={shoe.colorHex} className="aspect-[4/3] w-full" />
@@ -101,5 +105,6 @@ export function ShoeTile({ shoe, result, saved, onToggleSave, className }: BaseP
         </div>
       </div>
     </article>
+    </Tilt3D>
   );
 }
